@@ -387,7 +387,7 @@ export default function EditProductForm({
               }}
               value={series}
             >
-              {allSeries.sort((a, b) => a.name.localeCompare(b.name)).map((series) => (
+              {allSeries.sort((a, b) => a.name?.localeCompare(b.name)).map((series) => (
                 <option key={series} value={series}>
                   {series}
                 </option>
