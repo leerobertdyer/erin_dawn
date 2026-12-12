@@ -47,34 +47,6 @@ export default function Carousel({
       className={`flex flex-col justify-center items-center gap-4 relative select-none w-full hover:cursor-pointer `}
       onClick={() => onClick?.(product)}
     >
-      {/* Show arrows and count if more than one photo */}
-      {product.photos.length > 1 && (
-        <div className="w-full ">
-          <div
-            className={`p-2 bg-black bg-opacity-45 rounded-tl-md rounded-br-md text-white absolute top-4 left-1/2 -translate-x-1/2 z-10 text-[.5rem] `}
-          >
-            {currentPhotoIndex + 1} / {product.photos.length}
-          </div>
-          <div
-            className="flex justify-between items-center
-                w-full
-                hover:cursor-pointer
-                absolute top-4 z-[100]"
-          >
-            <IoIosArrowBack
-              onClick={(e) => handleClick("left", e)}
-              size={30}
-              className="text-white bg-black bg-opacity-35 rounded-md"
-            />
-            <IoIosArrowForward
-              onClick={(e) => handleClick("right", e)}
-              size={30}
-              className="text-white bg-black bg-opacity-35 rounded-md"
-            />
-          </div>
-        </div>
-      )}
-
       {/* Product image carousel */}
       {product.photos.length > 0 && (
         <div
@@ -91,6 +63,27 @@ export default function Carousel({
             photo={product.photos[currentPhotoIndex]}
             priority={priority}
           />
+
+          {/* Arrows and count stay inside the photo frame */}
+          {product.photos.length > 1 && (
+            <>
+              <div className="px-2 py-1 bg-black bg-opacity-45 rounded-md text-white absolute top-2 left-1/2 -translate-x-1/2 z-20 text-xs pointer-events-none">
+                {currentPhotoIndex + 1} / {product.photos.length}
+              </div>
+              <span
+                onClick={(e) => handleClick("left", e)}
+                className="absolute top-2 left-2 z-20 w-11 h-11 flex items-center justify-center text-white bg-black bg-opacity-35 rounded-md cursor-pointer"
+              >
+                <IoIosArrowBack size={28} />
+              </span>
+              <span
+                onClick={(e) => handleClick("right", e)}
+                className="absolute top-2 right-2 z-20 w-11 h-11 flex items-center justify-center text-white bg-black bg-opacity-35 rounded-md cursor-pointer"
+              >
+                <IoIosArrowForward size={28} />
+              </span>
+            </>
+          )}
         </div>
       )}
     </div>

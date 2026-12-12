@@ -9,6 +9,7 @@ import { getSeries } from "../../firebase/getFiles";
 import EditSeriesForm from "../Forms/EditSeriesForm";
 import { ISeries } from "../../Interfaces/ISeries";
 import { isProductVisibleInShop } from "../../util/productSorter";
+import { isPlaceholderSeries } from "../../util/constants";
 
 export default function Main() {
   const { user } = useUserContext();
@@ -29,7 +30,9 @@ export default function Main() {
 
   async function loadSeries() {
     const uniqueSeries = await getSeries();
-    setSeries(uniqueSeries as ISeries[]);
+    setSeries(
+      (uniqueSeries as ISeries[]).filter((s) => !isPlaceholderSeries(s.name)),
+    );
   }
 
   function handleEditCategories(category: ICategory) {
@@ -116,7 +119,14 @@ export default function Main() {
       </p>
       <div>
         <div className="w-full h-fit flex flex-wrap justify-center items-center gap-[1rem]">
-          {series.map((s, key) => (
+          {series
+            .filter((s) =>
+              allProducts.some(
+                (p) =>
+                  p.series === s.name && isProductVisibleInShop(p, !!user),
+              ),
+            )
+            .map((s, key) => (
             <div key={key} className="flex flex-col items-between">
               <div
                 className="h-[10rem] w-[10rem] border-0 rounded-md flex flex-col justify-around items-center gap-4 bg-white"

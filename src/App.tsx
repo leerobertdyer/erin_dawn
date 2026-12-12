@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Link, Route, Routes, useLocation } from 'react-router-dom';
 import Nav from './Components/Nav/Nav';
 import './App.css';
 import Shop from './Views/Shop/Shop';
@@ -63,6 +63,12 @@ const AppContent = () => {
         <Route path="/emailsignup" element={<EmailSignupForm />} />
         <Route path="/newemail" element={<NewEmailForm />} />
       </Routes>
+      <footer className="w-full bg-white border-t border-gray-200 py-4 text-center text-xs text-gray-400">
+        Erin Dawn Campbell · Charlotte, NC ·{" "}
+        <Link to="/admin" className="text-gray-400 underline">
+          Studio
+        </Link>
+      </footer>
     </div>
   );
 };

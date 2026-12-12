@@ -71,11 +71,20 @@ export default function AdminPanel() {
       {showProductForm && (
         <NewProductForm onClose={() => setShowProductForm(false)} />
       )}
+      <div className="flex justify-between items-center w-full px-4 pt-4">
+        <h1 className="text-2xl">Admin Panel</h1>
+        <button
+          onClick={logout}
+          className="p-2 bg-rose-600 rounded-md text-white min-w-32 min-h-11"
+        >
+          Log Out
+        </button>
+      </div>
       <div
         className="
             flex gap-4 flex-wrap
-            justify-start items-center sm:justify-around w-full h-fit 
-            p-[2rem]  mb-8"
+            justify-start items-start sm:justify-around w-full h-fit 
+            p-8 mb-8"
       >
 
 
@@ -88,17 +97,7 @@ export default function AdminPanel() {
         >
           <AddProductCard addProduct={() => setShowProductForm(true)} />
         </div>
-                {/* Logout */}
-        <div className="flex flex-col items-center justify-center w-full md:w-[25rem]">
-          <div className="relative bg-[url('/images/catMad.jpg')] bg-cover bg-center bg-no-repeat w-full h-[20rem] md:w-[25rem] md:h-[25rem] rounded-md mt-4">
-            <button
-              onClick={logout}
-              className="absolute bottom-2 right-2 p-2 bg-rose-600 rounded-md text-white min-w-[8rem]"
-            >
-              Log Out
-            </button>
-          </div>
-        </div>
+        <div className="w-full sm:w-[18rem] bg-[url('/images/catMad.jpg')] bg-cover bg-center bg-no-repeat h-72 rounded-md mt-4" />
 
         {/* Send Email Campaign */}
         <div
@@ -108,18 +107,18 @@ export default function AdminPanel() {
                 flex justify-center items-center
                 gap-4 mt-4 bg-white rounded-md"
         >
-          <Frame additionalClass="h-[27rem] w-full">
-            <div className="relative flex justify-center items-center w-full h-full py-2 rounded-xl overflow-hidden">
+          <Frame additionalClass="w-full">
+            <div className="relative flex justify-center items-center w-full h-72 py-2 rounded-xl overflow-hidden">
               <img
                 src="/images/background.jpg"
                 alt="Decorative background"
-                className="w-full h-full"
+                className="w-full h-full object-cover"
               />
               <p className="absolute top-1/2 -translate-y-1/2 text-white text-sm p-2 bg-black bg-opacity-65 w-full text-center">
                 New Series || New Market
               </p>
             </div>
-            <button className="px-2 bg-edcPurple-60 rounded-md text-white w-full">
+            <button className="px-2 bg-edcPurple-60 rounded-md text-white w-full min-h-11">
               Send Email Campaign
             </button>
           </Frame>
@@ -127,7 +126,7 @@ export default function AdminPanel() {
       </div>
 
       {/* Orders */}
-      <div className="flex flex-col items-center justify-center w-screen mb-[4rem]">
+      <div className="flex flex-col items-center justify-center w-full mb-16">
         <div className="h-fit bg-edcBlue-80 rounded-md p-4 w-[90%] sm:w-[30rem] md:w-[40rem] lg:w-[50rem]">
           <p className="text-white text-center">Welcome to the Admin Panel</p>
           <p className="text-white text-center">
@@ -169,7 +168,7 @@ export default function AdminPanel() {
                   </button>
                   {showCopyMessage &&
                     addressCopied === order.shippingAddressString && (
-                      <span className="absolute top-[-.4rem] right-[-5rem] bg-white p-2 rounded-md border-red-500 border-2">
+                      <span className="absolute top-full right-0 bg-white p-2 rounded-md border-red-500 border-2">
                         Copied!
                       </span>
                     )}

@@ -11,7 +11,7 @@ import {
 } from "../../firebase/editDoc";
 import { addNewCategory, safeName } from "../../firebase/newDoc";
 import { getSeries } from "../../firebase/getFiles";
-import { BACKEND_URL } from "../../util/constants";
+import { BACKEND_URL, PLACEHOLDER_SERIES } from "../../util/constants";
 import PhotoManager from "../PhotoManager/PhotoManager";
 import { IProductInfo } from "../../Interfaces/IProduct";
 import { IGeneralPhoto } from "../../Interfaces/IPhotos";
@@ -58,7 +58,7 @@ export default function EditProductForm({
   const [isNewCategory, setIsNewCategory] = useState(false);
   const [knownSeriesNames, setKnownSeriesNames] = useState<string[]>([]);
 
-  const newSeriesSelector = "--NEW SERIES--";
+  const newSeriesSelector = PLACEHOLDER_SERIES;
   const isPlaceholderSeries = (name: string) => name === newSeriesSelector;
 
   useEffect(() => {
@@ -389,7 +389,7 @@ export default function EditProductForm({
             >
               {allSeries.sort((a, b) => a.name?.localeCompare(b.name)).map((series) => (
                 <option key={series} value={series}>
-                  {series}
+                  {isPlaceholderSeries(series) ? "+ New series…" : series}
                 </option>
               ))}
             </select>

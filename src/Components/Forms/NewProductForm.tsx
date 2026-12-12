@@ -10,7 +10,7 @@ import LoadingBar from "../LoadingBar/LoadingBar";
 import { handleMultipleFileChange, preventEnterFromSubmitting } from "./formUtil";
 import MainFormTemplate from "./MainFormTemplate";
 import { resizeFile } from "../../util/resizeFile";
-import { NEW_PRODUCT_DEFAULT_HEIGHT, NEW_PRODUCT_DEFAULT_WIDTH, NEW_PRODUCT_IMAGE_QUALITY } from "../../util/constants";
+import { NEW_PRODUCT_DEFAULT_HEIGHT, NEW_PRODUCT_DEFAULT_WIDTH, NEW_PRODUCT_IMAGE_QUALITY, isPlaceholderSeries } from "../../util/constants";
 import { useProductManagementContext } from "../../Context/ProductMgmtContext";
 import getProductPhotosToUpload from "../../util/getProductPhotosToUpload";
 import SubmitBtn from "../Buttons/SubmitBtn";
@@ -49,7 +49,9 @@ export default function NewProductForm({ onClose }: INewProductForm) {
 
     // Direct category lookup
     const selectedCategory = allCategories.find(c => c.name === selectedCategoryName);
-    const availableSeries = selectedCategory?.series || [];
+    const availableSeries = (selectedCategory?.series || []).filter(
+        (s) => !isPlaceholderSeries(s),
+    );
 
     // Category handling
     const handleCategorySelection = (action: 'select' | 'add-new') => {

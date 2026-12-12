@@ -22,7 +22,7 @@ export default function Cart() {
           Handmade & vintage clothing by Erin Dawn Campbell — Charlotte, NC
         </p>
       </div>
-      <div className="flex flex-col items-center justify-center gap-4 w-[13rem]">
+      <div className="flex flex-col items-center justify-center gap-4 w-full max-w-xs px-4">
         <div className="w-full h-fit bg-white p-2 border-2 border-black rounded-md text-center">
           <p>
             Total: $
@@ -43,7 +43,7 @@ export default function Cart() {
           />
         )}
         {cartProducts.length === 0 && (
-          <p className="text-rose-300 bg-black p-2 bg-opacity-60 text-center w-[20rem] rounded-md">
+          <p className="text-rose-300 bg-black p-2 bg-opacity-60 text-center w-full rounded-md">
             No items in cart :(
           </p>
         )}

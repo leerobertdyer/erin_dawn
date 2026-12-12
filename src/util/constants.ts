@@ -6,3 +6,5 @@ export const KEEPING_IT_CLEAN_DETAILS = "This item is handmade and one of a kind
 export const NEW_PRODUCT_DEFAULT_HEIGHT = 900
 export const NEW_PRODUCT_DEFAULT_WIDTH = 650
 export const NEW_PRODUCT_IMAGE_QUALITY = 95
+export const PLACEHOLDER_SERIES = "--NEW SERIES--"
+export const isPlaceholderSeries = (name?: string) => name === PLACEHOLDER_SERIES
