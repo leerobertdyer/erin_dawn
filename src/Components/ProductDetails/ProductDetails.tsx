@@ -59,7 +59,7 @@ export default function ProductDetails({
         </div>
 
       <div className="w-[80%] lg:w-1/2 max-w-[650px]">
-        <Carousel product={product} />
+        <Carousel product={product} priority />
       </div>
       <div className="w-fit  lg:w-1/2 flex flex-col justify-between mt-4 h-full  border-edcPurple-80 border-4 items-center rounded-md ">
         <h1 className="text-3xl p-2 w-full rounded-t-sm text-black text-center border-b-4 border-black font-semibold">

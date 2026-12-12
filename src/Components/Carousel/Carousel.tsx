@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import { IProductInfo } from "../../Interfaces/IProduct";
 import SpinningCard from "../SpinningCard/SpinningCard";
@@ -7,6 +7,7 @@ interface ICarouselParams {
   product: IProductInfo;
   height?: string;
   width?: string;
+  priority?: boolean;
   onClick?: (product: IProductInfo) => void;
 }
 
@@ -14,9 +15,20 @@ export default function Carousel({
   product,
   height,
   width,
+  priority = false,
   onClick,
 }: ICarouselParams) {
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
+
+  // Warm the cache for the next two photos so advancing is instant.
+  useEffect(() => {
+    if (product.photos.length < 2) return;
+    for (const offset of [1, 2]) {
+      const next =
+        product.photos[(currentPhotoIndex + offset) % product.photos.length];
+      if (next) new Image().src = next.url;
+    }
+  }, [currentPhotoIndex, product.photos]);
 
   function handleClick(direction: "left" | "right", e: React.MouseEvent) {
     e.stopPropagation();
@@ -66,7 +78,7 @@ export default function Carousel({
       {/* Product image carousel */}
       {product.photos.length > 0 && (
         <div
-          className={`${height ?? "h-full"} ${
+          className={`${height ?? "aspect-[3/4]"} ${
             width ?? "w-full"
           } rounded-md overflow-hidden border-2 border-black relative`}
         >
@@ -75,7 +87,10 @@ export default function Carousel({
               Hidden
             </div>
           )}
-          <SpinningCard photo={product.photos[currentPhotoIndex]} />
+          <SpinningCard
+            photo={product.photos[currentPhotoIndex]}
+            priority={priority}
+          />
         </div>
       )}
     </div>

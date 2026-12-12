@@ -26,7 +26,7 @@ export default function HeroPhotos() {
                     return (
                         <div key={key} className="flex-shrink-0 w-[10rem] md:w-[12rem] lg:w-[14rem] p-4">
                             <Frame>
-                              <SpinningCard photo={photo} />
+                              <SpinningCard photo={photo} priority={key === 0} />
                                 {user && <AdminButtons handleEdit={() => handlePhotoEditClick(photo)} />}
                             </Frame>
                         </div>
