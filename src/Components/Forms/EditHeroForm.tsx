@@ -33,8 +33,8 @@ export default function EditHeroForm({ onClose, heroToEdit }: IEditHeroFormProps
         e.preventDefault();
 
         const resizedFile = await resizeFile(file, {
-            maxWidth: 300,
-            maxHeight: 400,
+            maxWidth: 900,
+            maxHeight: 1200,
             maintainAspectRatio: true,
             quality: NEW_PRODUCT_IMAGE_QUALITY
         });

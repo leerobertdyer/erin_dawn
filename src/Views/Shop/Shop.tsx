@@ -19,12 +19,6 @@ import { setPageSeo } from "../../util/seo";
 
 type SortBy = "newest" | "oldest" | "low" | "high";
 
-function categoryLabel(name: string) {
-  if (name.toLowerCase().includes("vintage")) return "Upcycled";
-  if (name.toLowerCase().includes("handmade")) return "Handmade";
-  return name;
-}
-
 export default function Shop({
   mainAppScrollRef,
 }: {
@@ -53,13 +47,6 @@ export default function Shop({
   const shoppableProducts = useMemo(
     () => allProducts.filter((p) => isProductVisibleInShop(p, isAdmin)),
     [allProducts, isAdmin],
-  );
-  const categories = useMemo(
-    () =>
-      Array.from(
-        new Set(shoppableProducts.map((p) => p.category).filter(Boolean)),
-      ) as string[],
-    [shoppableProducts],
   );
   const seriesNames = useMemo(
     () =>
@@ -134,14 +121,14 @@ export default function Shop({
     setCategory("all");
     setSeriesFilter("all");
     setSizeFilter("all");
-    navigate("/shop", { replace: true });
+    navigate("/", { replace: true });
   }
 
   function handleBack() {
     setProductToEdit(null);
     setShowDetails(false);
     setShowPhotoManager(false);
-    navigate("/shop", { replace: true });
+    navigate("/", { replace: true });
   }
 
   function handleShowProductDetails(product: IProductInfo) {
@@ -153,7 +140,7 @@ export default function Shop({
   function handleCloseProductDetails() {
     setProductToEdit(null);
     setShowDetails(false);
-    navigate("/shop", { replace: true });
+    navigate("/", { replace: true });
   }
 
   function handleAddPhotoToSeries(product: IProductInfo) {
@@ -255,21 +242,6 @@ export default function Shop({
 
         {/* Filters */}
         <div className="w-full sticky top-0 z-40 bg-white/55 border-y-2 border-black px-3 py-2 flex flex-col gap-2">
-          <div className="flex gap-2 overflow-x-auto items-center">
-            {["all", ...categories].map((c) => (
-              <button
-                key={c}
-                onClick={() => setCategory(c)}
-                className={`min-h-11 px-4 rounded-lg border-2 border-edcPurple-60 whitespace-nowrap ${
-                  category === c
-                    ? "bg-edcPurple-60 text-white"
-                    : "bg-white text-edcPurple-80"
-                }`}
-              >
-                {c === "all" ? "All" : categoryLabel(c)}
-              </button>
-            ))}
-          </div>
           <div className="flex gap-2 w-full max-w-3xl mx-auto">
             <select
               aria-label="Filter by collection"

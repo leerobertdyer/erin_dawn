@@ -38,7 +38,7 @@ export default function ProductDetails({
     setCartProducts([...cartProducts, product]);
     addToCart_GA({ id: product.id, title: product.title, price: product.price });
     handleAddToCart(product);
-    navigate('/shop', { replace: true });
+    navigate('/', { replace: true });
   }
 
   return (
@@ -68,6 +68,15 @@ export default function ProductDetails({
             ${product.price}
             <span className="text-xs">.00</span>
           </p>
+          {product.category && (
+            <span className="bg-edcPurple-60 text-white px-3 py-1 rounded-full text-sm mb-2">
+              {product.category.toLowerCase().includes("vintage")
+                ? "Upcycled"
+                : product.category.toLowerCase().includes("handmade")
+                  ? "Handmade"
+                  : product.category}
+            </span>
+          )}
           <p className="text-lg p-6 w-full whitespace-pre-line max-h-[550px] overflow-y-auto text-center">
             {product.description}
           </p>

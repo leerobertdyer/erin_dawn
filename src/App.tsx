@@ -1,7 +1,6 @@
-import { BrowserRouter as Router, Link, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Nav from './Components/Nav/Nav';
 import './App.css';
-import Shop from './Views/Shop/Shop';
 import { Home } from './Views/Home/Home';
 import About from './Views/About/About';
 import Admin from './Views/Admin/Admin';
@@ -53,8 +52,8 @@ const AppContent = () => {
     <div ref={mainAppScrollRef} className='font-classy w-screen h-screen overflow-auto'>
       <Nav />
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/shop" element={<Shop mainAppScrollRef={mainAppScrollRef} />} />
+        <Route path="/" element={<Home mainAppScrollRef={mainAppScrollRef} />} />
+        <Route path="/shop" element={<Navigate to={{ pathname: "/", search: location.search }} replace />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/cart/success" element={<PurchaseSuccess />} />
         <Route path="/cart/cancel" element={<Cart />} />

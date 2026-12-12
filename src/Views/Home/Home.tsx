@@ -1,27 +1,22 @@
-import BackgroundDiv from "../../Components/BackgroundDiv/BackgroundDiv";
 import Hero from "../../Components/Hero/Hero";
-import Main from "../../Components/Main/Main";
-import HeroPhotos from "../../Components/HeroPhotos/HeroPhotos";
+import Shop from "../Shop/Shop";
 import { useProductManagementContext } from "../../Context/ProductMgmtContext";
 import { useEffect } from "react";
 
+export function Home({
+  mainAppScrollRef,
+}: {
+  mainAppScrollRef: React.RefObject<HTMLDivElement>;
+}) {
+  const { setIsEditing } = useProductManagementContext();
+  useEffect(() => {
+    setIsEditing(false);
+  }, [setIsEditing]);
 
-export function Home() {
-    const { setIsEditing } = useProductManagementContext();
-    useEffect(() => {
-        setIsEditing(false)
-    }, [setIsEditing])
-
-    return (
-        <>
-            <BackgroundDiv image="images/background.jpg">
-                <Hero>
-                    <HeroPhotos />
-                </Hero>
-            </BackgroundDiv>
-            <BackgroundDiv image="images/background.jpg">
-                <Main />
-            </BackgroundDiv>
-        </>
-    )
+  return (
+    <>
+      <Hero />
+      <Shop mainAppScrollRef={mainAppScrollRef} />
+    </>
+  );
 }

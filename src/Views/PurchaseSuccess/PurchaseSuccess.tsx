@@ -112,7 +112,7 @@ export default function PurchaseSuccess() {
                 <div className="w-[30rem] h-[20rem] border-4 bg-edcBlue-80 bg-opacity-80 border-white rounded-md flex flex-col items-center justify-evenly">
                     <h1>Payment processed</h1>
                     <p>Thank you!</p>
-                    <Link to="/shop"
+                    <Link to="/"
                         className="
                         p-2 w-[2rem] h-[2rem] rounded-md 
                         text-white 
