@@ -12,13 +12,6 @@ const badges = [
 export default function Hero() {
   return (
     <div className="w-full bg-white border-b-4 border-edcYellow-40 border-double flex flex-col sm:flex-row items-center justify-between gap-1 sm:gap-4 px-3 py-2">
-      <Link
-        to="/emailsignup"
-        className="flex items-center justify-center gap-2 text-sm font-semibold text-edcPurple-60 hover:underline min-h-11 whitespace-nowrap"
-      >
-        Join My Mailing List
-        <IoIosMail size={24} strokeWidth={1} className="inline" />
-      </Link>
       <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-edcPurple-80">
         {badges.map((b) => (
           <span key={b.label} className="flex items-center gap-1 whitespace-nowrap">
@@ -26,6 +19,13 @@ export default function Hero() {
           </span>
         ))}
       </div>
+      <Link
+        to="/emailsignup"
+        className="flex items-center justify-center gap-2 text-sm font-semibold bg-edcPurple-60 text-white px-4 rounded-lg hover:bg-edcPurple-80 min-h-11 whitespace-nowrap"
+      >
+        Join My Mailing List
+        <IoIosMail size={24} strokeWidth={1} className="inline" />
+      </Link>
     </div>
   );
 }
