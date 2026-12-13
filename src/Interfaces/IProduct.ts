@@ -15,6 +15,9 @@ export interface INewProduct {
     photos: IGeneralPhoto[];
     hidden: boolean;
     sold: boolean;
+    soldAt?: Timestamp;
+    soldChannel?: "market" | "store" | "online" | "other";
+    soldPrice?: number;
 }
 
 // Full product includes id

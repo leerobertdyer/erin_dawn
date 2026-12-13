@@ -25,6 +25,7 @@ export const theme = {
         20: '#d478f5',
         40: '#a947cc',
         60: '#7a047a', 
+        70: '#5b035b',
         80: '#2b022b'
       },
       edcBlue: {

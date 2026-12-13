@@ -2,17 +2,9 @@ import Frame from "../../Components/Frame/Frame";
 import { useEffect, useMemo, useState } from "react";
 import { IProductInfo } from "../../Interfaces/IProduct";
 import ProductDetails from "../../Components/ProductDetails/ProductDetails";
-import AdminButtons from "../../Components/Buttons/AdminButtons";
-import PhotoManager from "../../Components/PhotoManager/PhotoManager";
 import { useProductManagementContext } from "../../Context/ProductMgmtContext";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useUserContext } from "../../Context/UserContext";
-import { editProductDoc } from "../../firebase/editDoc";
 import { getDateInMillis, isProductVisibleInShop } from "../../util/productSorter";
-import { IGeneralPhoto } from "../../Interfaces/IPhotos";
-import NewProductForm from "../../Components/Forms/NewProductForm";
-import AddProductCard from "../../Components/AddProductCard/AddProductCard";
-import EditProductForm from "../../Components/Forms/EditProductForm";
 import SpinningCard from "../../Components/SpinningCard/SpinningCard";
 import { isPlaceholderSeries } from "../../util/constants";
 import { setPageSeo } from "../../util/seo";
@@ -24,16 +16,11 @@ export default function Shop({
 }: {
   mainAppScrollRef: React.RefObject<HTMLDivElement>;
 }) {
-  const { user } = useUserContext();
-  const isAdmin = !!user;
   const location = useLocation();
   const navigate = useNavigate();
-  const { allProducts, setAllProducts } = useProductManagementContext();
+  const { allProducts } = useProductManagementContext();
   const [showDetails, setShowDetails] = useState(false);
-  const [showPhotoManager, setShowPhotoManager] = useState(false);
-  const [showProductForm, setShowProductForm] = useState(false);
   const [productToEdit, setProductToEdit] = useState<IProductInfo | null>(null);
-  const [showEditProductForm, setShowEditProductForm] = useState(false);
   const [productAddedName, setProductAddedName] = useState("");
   const [showCartPopup, setShowCartPopup] = useState(false);
 
@@ -45,8 +32,8 @@ export default function Shop({
   // Filter options only cover pieces a shopper can actually see, so a
   // collection/size made up entirely of hidden or sold pieces never appears.
   const shoppableProducts = useMemo(
-    () => allProducts.filter((p) => isProductVisibleInShop(p, isAdmin)),
-    [allProducts, isAdmin],
+    () => allProducts.filter((p) => isProductVisibleInShop(p, false)),
+    [allProducts],
   );
   const seriesNames = useMemo(
     () =>
@@ -79,14 +66,14 @@ export default function Shop({
 
     if (productId) {
       const product = allProducts.find((p) => p.id === productId);
-      if (product && isProductVisibleInShop(product, isAdmin)) {
+      if (product && isProductVisibleInShop(product, false)) {
         setProductToEdit(product);
         setShowDetails(true);
         return;
       }
     }
     if (!productId) setShowDetails(false);
-  }, [location.search, allProducts, isAdmin]);
+  }, [location.search, allProducts]);
 
   useEffect(() => {
     setPageSeo(location.pathname, productToEdit?.title);
@@ -95,12 +82,14 @@ export default function Shop({
   const visibleProducts = useMemo(() => {
     const filtered = allProducts.filter(
       (p) =>
-        isProductVisibleInShop(p, isAdmin) &&
+        isProductVisibleInShop(p, false) &&
         (category === "all" || p.category === category) &&
         (seriesFilter === "all" || p.series === seriesFilter) &&
         (sizeFilter === "all" || p.size === sizeFilter),
     );
     return [...filtered].sort((a, b) => {
+      // Sold pieces are portfolio: always after available ones.
+      if (a.sold !== b.sold) return a.sold ? 1 : -1;
       switch (sortBy) {
         case "oldest":
           return getDateInMillis(a.createdAt) - getDateInMillis(b.createdAt);
@@ -112,7 +101,7 @@ export default function Shop({
           return getDateInMillis(b.createdAt) - getDateInMillis(a.createdAt);
       }
     });
-  }, [allProducts, isAdmin, category, seriesFilter, sizeFilter, sortBy]);
+  }, [allProducts, category, seriesFilter, sizeFilter, sortBy]);
 
   const isFiltered =
     category !== "all" || seriesFilter !== "all" || sizeFilter !== "all";
@@ -121,13 +110,6 @@ export default function Shop({
     setCategory("all");
     setSeriesFilter("all");
     setSizeFilter("all");
-    navigate("/", { replace: true });
-  }
-
-  function handleBack() {
-    setProductToEdit(null);
-    setShowDetails(false);
-    setShowPhotoManager(false);
     navigate("/", { replace: true });
   }
 
@@ -143,32 +125,6 @@ export default function Shop({
     navigate("/", { replace: true });
   }
 
-  function handleAddPhotoToSeries(product: IProductInfo) {
-    setProductToEdit(product);
-    setShowPhotoManager(true);
-  }
-
-  function handleEdit(product: IProductInfo) {
-    setProductToEdit(product);
-    setShowEditProductForm(true);
-  }
-
-  async function hideProduct(p: IProductInfo) {
-    const updated = { ...p, hidden: !p.hidden };
-    await editProductDoc(updated);
-    setAllProducts(
-      allProducts.map((product) =>
-        product.id === p.id ? updated : product,
-      ),
-    );
-  }
-
-  async function handleSave(filesToUpload: IGeneralPhoto[]) {
-    setShowPhotoManager(false);
-    if (productToEdit)
-      await editProductDoc({ ...productToEdit, photos: filesToUpload });
-  }
-
   function handleShowCartPopup(product: IProductInfo) {
     setShowCartPopup(true);
     setProductAddedName(product.title);
@@ -180,16 +136,6 @@ export default function Shop({
         handleAddToCart={handleShowCartPopup}
         product={productToEdit}
         handleCloseProductDetails={handleCloseProductDetails}
-      />
-    );
-  }
-
-  if (showPhotoManager && productToEdit) {
-    return (
-      <PhotoManager
-        product={productToEdit}
-        handleBack={handleBack}
-        onSave={handleSave}
       />
     );
   }
@@ -281,7 +227,7 @@ export default function Shop({
               <option value="low">Price: low-high</option>
             </select>
           </div>
-          <div className="flex justify-between items-center text-sm px-1">
+          <div className="flex flex-col justify-center items-center text-sm px-1">
             <span>
               {visibleProducts.length}{" "}
               {visibleProducts.length === 1 ? "piece" : "pieces"}
@@ -289,23 +235,13 @@ export default function Shop({
             {isFiltered && (
               <button
                 onClick={clearFilters}
-                className="bg-edcYellow-40 px-3 rounded-md text-black min-h-11"
+                className="text-edcPurple-60 underline min-h-11"
               >
                 Show ALL products
               </button>
             )}
           </div>
         </div>
-
-        {showProductForm && (
-          <NewProductForm onClose={() => setShowProductForm(false)} />
-        )}
-        {showEditProductForm && productToEdit && (
-          <EditProductForm
-            onClose={() => setShowEditProductForm(false)}
-            product={productToEdit}
-          />
-        )}
 
         {visibleProducts.length === 0 ? (
           <p className="bg-white rounded-md border-2 border-black p-4 m-6 text-center">
@@ -316,9 +252,6 @@ export default function Shop({
           </p>
         ) : (
           <div className="w-full max-w-7xl grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 p-3 pb-16">
-            {user && (
-              <AddProductCard addProduct={() => setShowProductForm(true)} />
-            )}
             {visibleProducts.map((product) => (
               <Frame key={product.id} additionalClass="relative">
                 <p
@@ -339,6 +272,11 @@ export default function Shop({
                       Hidden
                     </div>
                   )}
+                  {product.sold && (
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-45 w-[150%] bg-rose-600/90 text-white text-center py-1 text-lg font-semibold tracking-[.3em] z-10 pointer-events-none shadow-lg">
+                      SOLD
+                    </div>
+                  )}
                 </div>
                 <div className="flex justify-between items-center w-full px-1">
                   <span>${product.price}</span>
@@ -348,14 +286,6 @@ export default function Shop({
                     </span>
                   )}
                 </div>
-                {user && (
-                  <AdminButtons
-                    hidden={product.hidden}
-                    hideProduct={() => hideProduct(product)}
-                    handleEdit={() => handleEdit(product)}
-                    addPhotoToSeries={() => handleAddPhotoToSeries(product)}
-                  />
-                )}
               </Frame>
             ))}
           </div>

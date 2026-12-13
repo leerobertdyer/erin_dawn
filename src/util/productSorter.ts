@@ -28,12 +28,19 @@ export function getDateInMillis(dateValue: any): number {
   return 0;
 }
 
-/** Sold products are hidden from everyone; hidden products only visible to admin. */
+export type ProductStatus = "available" | "sold" | "hidden";
+
+export function getProductStatus(product: IProductInfo): ProductStatus {
+  if (product.sold) return "sold";
+  if (product.hidden) return "hidden";
+  return "available";
+}
+
+/** Sold pieces stay visible as portfolio; hidden only visible to admin. */
 export function isProductVisibleInShop(
   product: IProductInfo,
   isAdmin: boolean,
 ): boolean {
-  if (product.sold) return false;
   if (product.hidden && !isAdmin) return false;
   return true;
 }

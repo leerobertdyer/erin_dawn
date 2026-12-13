@@ -160,6 +160,19 @@ async function updateAboutText({
   }
 }
 
+async function updateProductFields(
+  id: string,
+  fields: Partial<IProductInfo>,
+): Promise<boolean> {
+  try {
+    await updateDoc(doc(db, "product", id), fields);
+    return true;
+  } catch (error) {
+    console.error("Error updating product fields: ", error);
+    return false;
+  }
+}
+
 async function shipOrder({ id }: { id: string }) {
   try {
     const docRef = doc(db, "sales", id);
@@ -173,6 +186,7 @@ async function shipOrder({ id }: { id: string }) {
 
 export {
   editProductDoc,
+  updateProductFields,
   updateAboutText,
   shipOrder,
   editCategoryDoc,
