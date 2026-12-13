@@ -267,11 +267,6 @@ export default function Shop({
                   {product.photos[0] && (
                     <SpinningCard photo={product.photos[0]} />
                   )}
-                  {product.hidden && (
-                    <div className="absolute inset-0 bg-black bg-opacity-50 z-10 flex justify-center items-center text-white text-xl pointer-events-none">
-                      Hidden
-                    </div>
-                  )}
                   {product.sold && (
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-45 w-[150%] bg-edcPurple-10/95 text-black text-center py-1 text-lg font-semibold tracking-[.3em] z-10 pointer-events-none shadow-lg">
                       SOLD

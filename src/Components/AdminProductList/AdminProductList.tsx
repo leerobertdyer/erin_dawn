@@ -358,9 +358,9 @@ export default function AdminProductList({
                         />
                       </label>
                       <p className="text-xs mt-1">
-                        List price is ${product.price} — change it if you
-                        made a deal or a store paid more. This is what goes
-                        in the sales log for taxes.
+                        List price is ${product.price} — change it if you made a
+                        deal or a store paid more. This is what goes in the
+                        sales log for taxes.
                       </p>
                       <p className="text-sm font-semibold mt-3">
                         2. Where did it sell?

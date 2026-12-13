@@ -1,25 +1,18 @@
 import { useEffect, useState } from 'react';
 import { IProductInfo } from '../Interfaces/IProduct';
-import removePhotoFromProduct from '../firebase/removePhoto';
 import { getPhotos, getProducts } from '../firebase/getFiles';
-import { editProductDoc } from '../firebase/editDoc';
 import { IGeneralPhoto } from '../Interfaces/IPhotos';
 import { ICategory } from '../Interfaces/ICategory';
 import { removeFiles } from '../firebase/removeFile';
 import { removeProductDoc } from '../firebase/removeDoc';
 import { getCategories } from '../firebase/getCategories';
-import { IHero } from '../Interfaces/IHero';
-import { getHero } from '../firebase/getHero';
 
 export function useProductManagement() {
 
     const [isEditing, setIsEditing] = useState(false);
     const [productToEdit, setProductToEdit] = useState<IProductInfo | null>(null);
-    const [previousUrl, setPreviousUrl] = useState<string>('/');
     const [allProducts, setAllProducts] = useState<IProductInfo[]>([]);
-    const [filteredInventory, setFilteredInventory] = useState<IProductInfo[]>([]);
     const [allCategories, setAllCategories] = useState<ICategory[]>([]);
-    const [heroPhotos, setHeroPhotos] = useState<IHero[]>([]);
     const [cartProducts, setCartProducts] = useState<IProductInfo[]>(() => {
         const savedProducts = localStorage.getItem('cartProducts');
         return savedProducts ? JSON.parse(savedProducts) : [];
@@ -31,14 +24,6 @@ export function useProductManagement() {
             setAllCategories(categories);
         }
         fetchCategories();
-    }, [])
-
-    useEffect(() => {
-        async function fetchHeroPhotos() {
-            const heroPhotos = await getHero();
-            setHeroPhotos(heroPhotos);
-        }
-        fetchHeroPhotos();
     }, [])
 
     useEffect(() => {
@@ -79,33 +64,9 @@ export function useProductManagement() {
         })
     };
     
-   async function cleanupSeriesNumbers(product: IProductInfo, photo: IGeneralPhoto) {
-    // If the order is above the deleted file, this decrements it to avoid gaps in the series order
-        const seriesPhotos = product.photos.map((p: IGeneralPhoto) => {
-               return p.order > photo.order ? {
-                    ...p,
-                    order: p.order - 1
-                } : p
-            })
-        editProductDoc({
-            ...product,
-            photos: seriesPhotos
-        })
-
-    }
-
-    const handleDeletePhoto = async (product: IProductInfo, photo: IGeneralPhoto) => {
-        await cleanupSeriesNumbers(product, photo);
-
-        try {  
-            await removePhotoFromProduct({ url: photo.url, id: product.id });
-            setIsEditing(false);
-        } catch (error) {
-            console.error("Error in cleanup:", error);
-            setIsEditing(false);
-            return false;
-        }
-        return true;
+    // Deletes only the photo's file; the caller updates the product doc first.
+    const handleDeletePhoto = async (_product: IProductInfo, photo: IGeneralPhoto) => {
+        return removeFiles({ urls: photo.url });
     };
 
     const handleDeleteProduct = async (product: IProductInfo) => {
@@ -125,11 +86,8 @@ export function useProductManagement() {
 
     return {
         isEditing, setIsEditing,
-        heroPhotos, setHeroPhotos,
         productToEdit, setProductToEdit,
         cartProducts, setCartProducts,
-        previousUrl, setPreviousUrl,
-        filteredInventory, setFilteredInventory,
         allCategories, setAllCategories,
         allProducts, setAllProducts,
         handleEditProduct,

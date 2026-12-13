@@ -3,7 +3,6 @@ import { db } from "./firebaseConfig";
 import { IProductInfo } from "../Interfaces/IProduct";
 import { IGeneralPhoto } from "../Interfaces/IPhotos";
 import { ICategory } from "../Interfaces/ICategory";
-import { IHero } from "../Interfaces/IHero";
 import { ISeries } from "../Interfaces/ISeries";
 
 async function addNewSeries(series: ISeries) {
@@ -128,17 +127,6 @@ async function editCategoryDoc(category: ICategory) {
   }
 }
 
-async function editHeroDoc(hero: IHero) {
-  try {
-    const docRef = doc(db, "hero", hero.id);
-    console.log("editing doc", docRef.path);
-
-    await updateDoc(docRef, { url: hero.url });
-  } catch (error) {
-    console.error("Error updating document: ", error);
-  }
-}
-
 async function updateAboutText({
   short,
   long,
@@ -192,7 +180,6 @@ export {
   editCategoryDoc,
   editPhotoDoc,
   buildPhotoUpdateData,
-  editHeroDoc,
   editSeriesDoc,
   addNewSeries,
 };

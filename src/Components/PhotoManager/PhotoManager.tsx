@@ -272,30 +272,23 @@ export default function PhotoManager({ product, handleBack, onSave }: IPhotoMana
 
     async function onFinalDelete(photo: IGeneralPhoto) {
         try {
-            const updatedPhotos = currentPhotos
-                .filter(p => p.id !== photo.id)
-                .sort((a, b) => (a.order || 0) - (b.order || 0));
+            // One path for every photo, Main included: renumber the rest,
+            // save once, then delete only this photo's file.
+            const updatedPhotos = normalizePhotoOrders(
+                currentPhotos.filter(p => p.id !== photo.id)
+            );
 
-            // Update database with single call
             await editProductDoc({
                 ...product,
                 photos: updatedPhotos
             });
 
-            // Update UI state
             setCurrentPhotos(updatedPhotos);
+            setAllProducts(allProducts.map(p => p.id === product.id ? { ...p, photos: updatedPhotos } : p));
             setIsDeleting(false);
-            if (photo.order === 1) {
-                setAllProducts(allProducts.map(p => p.id === product.id ? { ...p, photos: p.photos.filter((ph: IGeneralPhoto) => ph.id !== photo.id) } : p))
-                await Promise.all(product.photos.map(photo =>
-                    handleDeletePhoto(product, photo)
-                ));
-            } else {
-                setAllProducts(allProducts.map(p => p.id === product.id ? { ...p, photos: p.photos.filter((ph: IGeneralPhoto) => ph.id !== photo.id) } : p))
-                handleDeletePhoto(product, photo);
-            }
+            await handleDeletePhoto(product, photo);
         } catch (error) {
-            console.error(`Error during onFinalDelete in BatchEdit: ${error}`);
+            console.error(`Error during onFinalDelete in PhotoManager: ${error}`);
         }
     }
 
@@ -303,9 +296,9 @@ export default function PhotoManager({ product, handleBack, onSave }: IPhotoMana
         <WarningDialogue
             onYes={() => onFinalDelete(currentPhoto!)}
             closeDialogue={() => setIsDeleting(false)}
-            message={currentPhoto?.order === 1
-                ? "This is the main photo deleting this will delete all photos in the series. Is that ok?"
-                : "This will remove this photo from your series. Is that ok?"} />
+            message={currentPhoto && currentPhotos[0]?.id === currentPhoto.id
+                ? "This is the Main photo — the next photo will become the Main one. Remove it?"
+                : "This will remove this photo. Is that ok?"} />
     )
 
     return (

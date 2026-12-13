@@ -4,7 +4,6 @@ import { useProductManagement } from '../Hooks/useProductMgmt';
 import { IProductInfo } from '../Interfaces/IProduct';
 import { IGeneralPhoto } from '../Interfaces/IPhotos';
 import { ICategory } from '../Interfaces/ICategory';
-import { IHero } from '../Interfaces/IHero';
 
 interface ProductManagementContextType {
     isEditing: boolean;
@@ -14,18 +13,12 @@ interface ProductManagementContextType {
     cartProducts: IProductInfo[];
     setCartProducts: (products: IProductInfo[]) => void;
     handleEditProduct: (product: IProductInfo) => void;
-    handleDeletePhoto: (product: IProductInfo, photo: IGeneralPhoto) => Promise<boolean>; 
-    previousUrl: string;
-    setPreviousUrl: (url: string) => void;
+    handleDeletePhoto: (product: IProductInfo, photo: IGeneralPhoto) => Promise<boolean>;
     allProducts: IProductInfo[];
     setAllProducts: (products: IProductInfo[]) => void;
-    filteredInventory: IProductInfo[];
-    setFilteredInventory: (products: IProductInfo[]) => void;
     allCategories: ICategory[];
     setAllCategories: (categories: ICategory[]) => void;
     handleDeleteProduct: (product: IProductInfo) => void;
-    heroPhotos: IHero[];
-    setHeroPhotos: (photos: IHero[]) => void;
 }
 
 const defaultValue: ProductManagementContextType = {
@@ -36,17 +29,11 @@ const defaultValue: ProductManagementContextType = {
     cartProducts: [], setCartProducts: () => {},
     handleEditProduct: () => {},
     handleDeletePhoto: async () => {return false},
-    previousUrl: '/',
-    setPreviousUrl: () => {},
     allProducts: [],
     setAllProducts: () => {},
-    filteredInventory: [],
-    setFilteredInventory: () => {},
     allCategories: [],
     setAllCategories: () => {},
     handleDeleteProduct: () => {},
-    heroPhotos: [],
-    setHeroPhotos: () => {},
 };
 
 const ProductManagementContext = createContext<ProductManagementContextType>(defaultValue);
