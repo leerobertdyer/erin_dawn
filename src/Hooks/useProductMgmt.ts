@@ -12,6 +12,7 @@ export function useProductManagement() {
     const [isEditing, setIsEditing] = useState(false);
     const [productToEdit, setProductToEdit] = useState<IProductInfo | null>(null);
     const [allProducts, setAllProducts] = useState<IProductInfo[]>([]);
+    const [isLoadingProducts, setIsLoadingProducts] = useState(true);
     const [allCategories, setAllCategories] = useState<ICategory[]>([]);
     const [cartProducts, setCartProducts] = useState<IProductInfo[]>(() => {
         const savedProducts = localStorage.getItem('cartProducts');
@@ -37,8 +38,14 @@ export function useProductManagement() {
 
     useEffect(() => {
         async function fetchProducts() {
-            const products = await getProducts();
-            setAllProducts(products);
+            try {
+                const products = await getProducts();
+                setAllProducts(products);
+            } catch (error) {
+                console.error("Error fetching products:", error);
+            } finally {
+                setIsLoadingProducts(false);
+            }
         }
         fetchProducts();
     }, [])
@@ -90,6 +97,7 @@ export function useProductManagement() {
         cartProducts, setCartProducts,
         allCategories, setAllCategories,
         allProducts, setAllProducts,
+        isLoadingProducts,
         handleEditProduct,
         handleDeletePhoto, handleDeleteProduct,
     };

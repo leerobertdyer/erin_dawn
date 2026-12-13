@@ -8,6 +8,7 @@ import { getDateInMillis, isProductVisibleInShop } from "../../util/productSorte
 import SpinningCard from "../../Components/SpinningCard/SpinningCard";
 import { isPlaceholderSeries } from "../../util/constants";
 import { setPageSeo } from "../../util/seo";
+import LoadingSpinner from "../../Components/LoadingSpinner/LoadingSpinner";
 
 type SortBy = "newest" | "oldest" | "low" | "high";
 
@@ -18,7 +19,7 @@ export default function Shop({
 }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { allProducts } = useProductManagementContext();
+  const { allProducts, isLoadingProducts } = useProductManagementContext();
   const [showDetails, setShowDetails] = useState(false);
   const [productToEdit, setProductToEdit] = useState<IProductInfo | null>(null);
   const [productAddedName, setProductAddedName] = useState("");
@@ -228,10 +229,12 @@ export default function Shop({
             </select>
           </div>
           <div className="flex flex-col justify-center items-center text-sm px-1">
-            <span>
-              {visibleProducts.length}{" "}
-              {visibleProducts.length === 1 ? "piece" : "pieces"}
-            </span>
+            {!isLoadingProducts && (
+              <span>
+                {visibleProducts.length}{" "}
+                {visibleProducts.length === 1 ? "piece" : "pieces"}
+              </span>
+            )}
             {isFiltered && (
               <button
                 onClick={clearFilters}
@@ -243,7 +246,11 @@ export default function Shop({
           </div>
         </div>
 
-        {visibleProducts.length === 0 ? (
+        {!isLoadingProducts ? (
+          <div className="bg-white/70 rounded-md m-6 w-[calc(100%-3rem)] max-w-xl">
+            <LoadingSpinner />
+          </div>
+        ) : visibleProducts.length === 0 ? (
           <p className="bg-white rounded-md border-2 border-black p-4 m-6 text-center">
             Nothing matches that filter yet.{" "}
             <button onClick={clearFilters} className="underline min-h-11 px-2">

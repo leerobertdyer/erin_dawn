@@ -16,6 +16,7 @@ interface ProductManagementContextType {
     handleDeletePhoto: (product: IProductInfo, photo: IGeneralPhoto) => Promise<boolean>;
     allProducts: IProductInfo[];
     setAllProducts: (products: IProductInfo[]) => void;
+    isLoadingProducts: boolean;
     allCategories: ICategory[];
     setAllCategories: (categories: ICategory[]) => void;
     handleDeleteProduct: (product: IProductInfo) => void;
@@ -31,6 +32,7 @@ const defaultValue: ProductManagementContextType = {
     handleDeletePhoto: async () => {return false},
     allProducts: [],
     setAllProducts: () => {},
+    isLoadingProducts: true,
     allCategories: [],
     setAllCategories: () => {},
     handleDeleteProduct: () => {},
