@@ -10,7 +10,15 @@ export default function SpinningCard({
 }) {
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const imgRef = useRef<HTMLImageElement>(null);
-  const isFlipped = loadedUrl === photo.url;
+  // Small random stagger so cards don't all flip at once on load.
+  const [staggerMs] = useState(() => Math.floor(Math.random() * 600));
+  const [staggerDone, setStaggerDone] = useState(false);
+  const isFlipped = loadedUrl === photo.url && staggerDone;
+
+  useEffect(() => {
+    const timer = setTimeout(() => setStaggerDone(true), staggerMs);
+    return () => clearTimeout(timer);
+  }, [staggerMs]);
 
   // Cached/preloaded photos can finish before onLoad is wired up.
   useEffect(() => {
