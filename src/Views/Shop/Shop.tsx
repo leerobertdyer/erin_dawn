@@ -273,7 +273,7 @@ export default function Shop({
                     </div>
                   )}
                   {product.sold && (
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-45 w-[150%] bg-rose-600/90 text-white text-center py-1 text-lg font-semibold tracking-[.3em] z-10 pointer-events-none shadow-lg">
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-45 w-[150%] bg-edcPurple-10/95 text-black text-center py-1 text-lg font-semibold tracking-[.3em] z-10 pointer-events-none shadow-lg">
                       SOLD
                     </div>
                   )}

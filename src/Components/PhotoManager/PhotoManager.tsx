@@ -1,6 +1,6 @@
 import { IProductInfo } from "../../Interfaces/IProduct";
-import Frame from "../Frame/Frame";
-import AdminButtons from "../Buttons/AdminButtons";
+import AppButton from "../Buttons/AppButton";
+import { IoTrashOutline } from "react-icons/io5";
 import { useProductManagementContext } from "../../Context/ProductMgmtContext";
 import { useState, useRef, useEffect } from "react";
 import WarningDialogue from "../WarningDialogue/WarningDialogue";
@@ -18,7 +18,7 @@ interface IPhotoManager {
 }
 
 export default function PhotoManager({ product, handleBack, onSave }: IPhotoManager) {
-    const { handleEditProduct, allProducts, setAllProducts } = useProductManagementContext();
+    const { allProducts, setAllProducts } = useProductManagementContext();
     const [isDeleting, setIsDeleting] = useState(false);
     const [currentPhoto, setCurrentPhoto] = useState<IGeneralPhoto | null>(null);
     const [files, setFiles] = useState<File[] | null | undefined>();
@@ -309,27 +309,26 @@ export default function PhotoManager({ product, handleBack, onSave }: IPhotoMana
     )
 
     return (
-        <div
-            className="fixed inset-0 z-[1000] overflow-auto bg-white flex flex-col items-center pt-[4rem]"
-            style={{
-                backgroundImage: `url('${background}')`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-            }}>
+        <div className="fixed inset-0 z-[1000] overflow-auto bg-white flex flex-col items-center">
             {percent > 0 && <div className="w-full flex justify-center items-center absolute bottom-0">
                 <LoadingBar progress={percent} />
             </div>}
-            <div className="fixed top-0 w-full flex justify-center items-start bg-white h-fit py-[2rem] z-[50]">
-                <button onClick={handleBack}
-                    className="w-[10rem] mx-auto bg-edcPurple-60 text-white p-2 rounded-md">Back</button>
-                {(files || isUpdatedPhotoState) && <button
-                    className="w-[10rem] m-auto bg-edcYellow-80 p-2 text-edcPurple-80 rounded-md text-center cursor-pointer flex justify-center items-center"
+            <div className="sticky top-0 w-full flex flex-wrap justify-center gap-2 bg-white py-3 px-3 border-b-2 border-black z-[50]">
+                <AppButton color="gray" onClick={handleBack} className="w-40">Back</AppButton>
+                {(files || isUpdatedPhotoState) && <AppButton
+                    color="yellow"
+                    className="w-40"
                     onClick={() => files ? handleSendPhotosToForm() : handleSaveReorderedPhotos()}>
                     {files ? 'Upload' : 'Save Changes'}
-                </button>}
+                </AppButton>}
             </div>
 
-            <div className="flex flex-row flex-wrap justify-center items-start gap-4 w-full h-fit mb-8 px-4">
+            <h2 className="text-2xl text-center mt-4 px-3">Photos for “{product.title}”</h2>
+            <p className="text-sm text-center mt-1 mb-4 px-3">
+                The Main photo is the one shown in the shop. Drag photos to reorder, then tap Save Changes.
+            </p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 w-full max-w-5xl px-3">
                 {/* Drag and drop for existing photos */}
                 {currentPhotos.map((photo, index) => (
                     <div
@@ -344,27 +343,32 @@ export default function PhotoManager({ product, handleBack, onSave }: IPhotoMana
                         onTouchMove={(e) => handleTouchMove(e, index)}
                         onTouchEnd={(e) => handleTouchEnd(e, index)}
                         data-photo-id={photo.id}
-                        className={`transition-all cursor-move relative ${
-                            dragOverIndex === index && draggedPhoto?.id !== photo.id 
-                                ? 'scale-105 border-2 border-edcPurple-60 bg-edcPurple-10' 
+                        className={`transition-all cursor-move relative bg-white border-2 border-black rounded-md p-2 ${
+                            dragOverIndex === index && draggedPhoto?.id !== photo.id
+                                ? 'scale-105 border-edcPurple-60 bg-edcPurple-10'
                                 : draggedPhoto?.id === photo.id || touchedPhotoId === photo.id
                                 ? 'opacity-40'
                                 : ''
                         }`}
                     >
-                        <Frame additionalClass="w-[10rem] h-fit">
-                            <img 
-                                src={photo.url} 
-                                id={photo.id} 
-                                className="rounded-md object-cover w-[7rem] h-[7rem] select-none"
-                                draggable={false}
-                                alt={photo.title || 'Product photo'}
-                            />
-                            <AdminButtons 
-                                onDelete={() => onClickDelete(photo)} 
-                                handleEdit={() => handleEditProduct(product)} 
-                            />
-                        </Frame>
+                        <span className="absolute top-3 left-3 z-10 bg-white border border-black rounded-full px-2 py-0.5 text-xs">
+                            {index === 0 ? "Main" : `#${index + 1}`}
+                        </span>
+                        <img
+                            src={photo.url}
+                            id={photo.id}
+                            className="rounded-md object-cover w-full aspect-[3/4] select-none"
+                            draggable={false}
+                            alt={photo.title || 'Product photo'}
+                        />
+                        <AppButton
+                            color="rose"
+                            fullWidth
+                            className="mt-2"
+                            onClick={() => onClickDelete(photo)}
+                        >
+                            Delete <IoTrashOutline size={18} />
+                        </AppButton>
                     </div>
                 ))}
             </div>
@@ -377,13 +381,18 @@ export default function PhotoManager({ product, handleBack, onSave }: IPhotoMana
                 onDragOver={stopDefaultPropagation}
                 onDrop={handleFileDrop}
                 onClick={handleFileSelect}
-                className={`w-full max-w-[20rem] h-[12rem] m-auto mt-[2rem] border-2 border-dashed rounded-lg flex flex-col justify-center items-center cursor-pointer transition-all ${isDragging ? 'border-edcPurple-60 bg-edcPurple-10' : 'border-gray-300'}`}
+                className={`w-full max-w-[20rem] min-h-[12rem] mx-auto mt-6 mb-10 px-3 py-4 border-2 border-dashed rounded-lg flex flex-col justify-center items-center cursor-pointer transition-all ${isDragging ? 'border-edcPurple-60 bg-edcPurple-10' : 'border-gray-300'}`}
             >
-                <IoIosCamera className="text-4xl mb-2 text-edcPurple-60" />
+                {background ? (
+                    <img src={background} alt="New photo preview" className="w-20 aspect-[3/4] object-cover rounded-md mb-2" />
+                ) : (
+                    <IoIosCamera className="text-4xl mb-2 text-edcPurple-60" />
+                )}
                 <p className="text-center text-gray-600">
                     Drag & drop photos here<br />
                     or click to select
                 </p>
+                {files && <p className="text-center text-sm mt-2">{files.length} selected — tap Upload above</p>}
                 <input
                     ref={fileInputRef}
                     type="file"

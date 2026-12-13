@@ -41,6 +41,7 @@ export default function AdminProductList({
   const [filter, setFilter] = useState<StatusFilter>("available");
   const [soldPickerId, setSoldPickerId] = useState<string | null>(null);
   const [soldPrice, setSoldPrice] = useState("");
+  const [soldChannel, setSoldChannel] = useState<SoldChannel>("market");
 
   const [seriesFilter, setSeriesFilter] = useState("all");
   const isSearching = search.trim() !== "" || seriesFilter !== "all";
@@ -118,8 +119,49 @@ export default function AdminProductList({
     );
   }
 
+  const soldPriceValid =
+    soldPrice.trim() !== "" &&
+    Number.isFinite(Number(soldPrice)) &&
+    Number(soldPrice) >= 0;
+
+  function downloadSalesCsv() {
+    const escape = (value: string | number) =>
+      `"${String(value).replace(/"/g, '""')}"`;
+    const rows = [
+      [
+        "Date (UTC)",
+        "Title",
+        "Collection",
+        "Where sold",
+        "List price",
+        "Actual sold price",
+      ],
+      ...soldProducts.map((p) => [
+        p.soldAt
+          ? new Date(getDateInMillis(p.soldAt)).toISOString().slice(0, 10)
+          : "",
+        p.title,
+        p.series ?? "",
+        p.soldChannel ?? "",
+        p.price,
+        p.soldPrice ?? p.price,
+      ]),
+    ];
+    const url = URL.createObjectURL(
+      new Blob([rows.map((row) => row.map(escape).join(",")).join("\n")], {
+        type: "text/csv",
+      }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "erin-dawn-sales-log.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function markSold(product: IProductInfo, channel: SoldChannel) {
-    const price = Number(soldPrice) || product.price;
+    if (!soldPriceValid) return;
+    const price = Number(soldPrice);
     await applyUpdate(product, {
       sold: true,
       hidden: false,
@@ -189,7 +231,7 @@ export default function AdminProductList({
       <h2 className="text-2xl w-full text-center">Products</h2>
       <div className="bg-edcPurple-40/20 rounded-md p-3 flex flex-col md:flex-row items-center justify-around">
         <p>
-          <strong>Mark as sold</strong>: Keep on site with red banner.
+          <strong>Mark as sold</strong>: Keep on site with purple banner.
         </p>
         <p>
           <strong>Hide</strong>: Remove from site.
@@ -238,14 +280,19 @@ export default function AdminProductList({
         </div>
       ) : (
         <>
-          {browseAll && !isSearching && filter === "available" && (
-            <div className="flex justify-center mb-2">
-              <AppButton onClick={() => setBrowseAll(false)}>
-                Hide products
-                <IoIosArrowDown size={20} className="rotate-180" />
-              </AppButton>
-            </div>
-          )}
+          <div className="flex justify-center my-2">
+            <AppButton
+              onClick={() => {
+                setBrowseAll(false);
+                setSearch("");
+                setSeriesFilter("all");
+                setFilter("available");
+              }}
+            >
+              Hide products
+              <IoIosArrowDown size={20} className="rotate-180" />
+            </AppButton>
+          </div>
           {products.length === 0 ? (
             <p className="text-center py-4">
               No pieces match — try a different search or collection.
@@ -295,28 +342,54 @@ export default function AdminProductList({
 
                   {soldPickerId === product.id ? (
                     <div className="mt-2 border-t pt-2">
-                      <label className="text-sm">
-                        Sold price
+                      <p className="text-sm font-semibold">
+                        1. Confirm price received
+                      </p>
+                      <label className="text-sm flex items-center gap-2 mt-1">
+                        $
                         <input
                           type="number"
                           min="0"
+                          step="0.01"
+                          inputMode="decimal"
                           value={soldPrice}
                           onChange={(e) => setSoldPrice(e.target.value)}
-                          className="border-2 border-black rounded-md p-2 ml-2 w-28 min-h-11"
+                          className="border-2 border-black rounded-md p-2 w-28 min-h-11"
                         />
                       </label>
-                      <div className="flex flex-wrap gap-2 mt-2">
+                      <p className="text-xs mt-1">
+                        List price is ${product.price} — change it if you
+                        made a deal or a store paid more. This is what goes
+                        in the sales log for taxes.
+                      </p>
+                      <p className="text-sm font-semibold mt-3">
+                        2. Where did it sell?
+                      </p>
+                      <select
+                        aria-label="Where did it sell"
+                        value={soldChannel}
+                        onChange={(e) =>
+                          setSoldChannel(e.target.value as SoldChannel)
+                        }
+                        className="w-full min-h-11 border-2 border-black rounded-md px-2 bg-white mt-1"
+                      >
                         {channels.map((c) => (
-                          <AppButton
-                            key={c.value}
-                            color="rose"
-                            onClick={() => markSold(product, c.value)}
-                          >
+                          <option key={c.value} value={c.value}>
                             {c.label}
-                          </AppButton>
+                          </option>
                         ))}
+                      </select>
+                      <div className="flex flex-col gap-2 mt-3">
+                        <AppButton
+                          fullWidth
+                          disabled={!soldPriceValid}
+                          onClick={() => markSold(product, soldChannel)}
+                        >
+                          Mark as sold
+                        </AppButton>
                         <AppButton
                           color="gray"
+                          fullWidth
                           onClick={() => setSoldPickerId(null)}
                         >
                           Cancel
@@ -327,11 +400,11 @@ export default function AdminProductList({
                     <div className="flex flex-wrap justify-center gap-2 mt-2">
                       {!product.sold ? (
                         <AppButton
-                          color="rose"
                           fullWidth
                           onClick={() => {
                             setSoldPickerId(product.id);
                             setSoldPrice(String(product.price));
+                            setSoldChannel("market");
                           }}
                         >
                           Mark as sold
@@ -360,7 +433,7 @@ export default function AdminProductList({
                         Photos
                       </AppButton>
                       <AppButton
-                        color="ghost"
+                        color="rose"
                         className="px-3 min-w-11"
                         onClick={() => setProductToDelete(product)}
                         aria-label={`Delete ${product.title}`}
@@ -409,6 +482,15 @@ export default function AdminProductList({
               );
             })}
           </p>
+          <div className="flex justify-center mt-3">
+            <AppButton
+              color="white"
+              disabled={soldProducts.length === 0}
+              onClick={downloadSalesCsv}
+            >
+              Download sales CSV for taxes
+            </AppButton>
+          </div>
           <div className="flex flex-col gap-1 mt-2 mb-8">
             {soldProducts.slice(0, 20).map((p) => (
               <div

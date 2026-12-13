@@ -63,7 +63,7 @@ export default function ProductDetails({
         <div className="w-full sm:w-[80%] lg:w-1/2 max-w-[650px] relative overflow-hidden rounded-md">
           <Carousel product={product} priority />
           {product.sold && (
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-45 w-[150%] bg-rose-600/90 text-white text-center py-2 text-2xl font-semibold tracking-[.3em] z-30 pointer-events-none shadow-lg">
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-45 w-[150%] bg-edcPurple-10/95 text-black text-center py-2 text-2xl font-semibold tracking-[.3em] z-30 pointer-events-none shadow-lg">
               SOLD
             </div>
           )}
