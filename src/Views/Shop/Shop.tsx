@@ -246,7 +246,7 @@ export default function Shop({
           </div>
         </div>
 
-        {!isLoadingProducts ? (
+        {isLoadingProducts ? (
           <div className="bg-white/70 rounded-md m-6 w-[calc(100%-3rem)] max-w-xl">
             <LoadingSpinner />
           </div>
