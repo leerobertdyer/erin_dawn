@@ -127,6 +127,7 @@ export default function Shop({
   }
 
   function handleShowCartPopup(product: IProductInfo) {
+    setShowDetails(false)
     setShowCartPopup(true);
     setProductAddedName(product.title);
   }
